@@ -508,6 +508,18 @@ async def run_tests() -> None:
                 assert slim_evts[0]["cacheHit"] is True
                 assert slim_evts[-1]["type"] == "done"
 
+                # CORS preflight for https://erithx.dev and subdomains
+                for origin in ("https://erithx.dev", "https://www.erithx.dev"):
+                    cors_resp = await slim_client.options(
+                        "/api/sessions/chat/stream",
+                        headers={
+                            "Origin": origin,
+                            "Access-Control-Request-Method": "POST",
+                        },
+                    )
+                    assert cors_resp.status_code == 200
+                    assert cors_resp.headers.get("access-control-allow-origin") == origin
+
             # Failed fetch does not leak unused lock in SessionStore._locks
             fail_store = SessionStore(ttl_seconds=3600)
             try:

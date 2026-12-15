@@ -21,3 +21,14 @@ SESSION_TTL_SECONDS = int(os.getenv("SESSION_TTL_SECONDS", "3600"))
 DAILY_CHAT_LIMIT = int(os.getenv("DAILY_CHAT_LIMIT", "4"))
 ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
 DISABLE_DOCS = os.getenv("DISABLE_DOCS", "false").lower() in {"1", "true", "yes"}
+
+ALLOWED_ORIGIN_REGEX = r"^https://([a-zA-Z0-9-]+\.)*erithx\.dev$"
+
+
+def get_allowed_origins() -> list[str]:
+    """Return normalized CORS origins (no trailing slashes) including https://erithx.dev."""
+    raw = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,https://erithx.dev")
+    origins = [item.strip().rstrip("/") for item in raw.split(",") if item.strip()]
+    if "https://erithx.dev" not in origins:
+        origins.append("https://erithx.dev")
+    return origins

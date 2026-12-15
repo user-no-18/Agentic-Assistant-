@@ -1,4 +1,3 @@
-import os
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
@@ -7,10 +6,12 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from api.session_chat_route import router as session_chat_router
 from api_config import (
+    ALLOWED_ORIGIN_REGEX,
     CONTEST_SERVICE_BASE_URL,
     DISABLE_DOCS,
     GROQ_API_KEY,
     GROQ_FALLBACK_KEY,
+    get_allowed_origins,
 )
 from contest_client import close_shared_http_client
 from metrics import snapshot
@@ -36,11 +37,8 @@ app = FastAPI(
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        origin.strip()
-        for origin in os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
-        if origin.strip()
-    ],
+    allow_origins=get_allowed_origins(),
+    allow_origin_regex=ALLOWED_ORIGIN_REGEX,
     allow_credentials=True,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
